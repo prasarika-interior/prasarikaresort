@@ -1,0 +1,6 @@
+{
+  "name": "Prasarika Resort",
+  "description": "Prasarika Resort — A luxury retreat sanctuary in Barmasia, Dhanbad, Jharkhand offering serene stays, fine dining, curated experiences, and grand celebrations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

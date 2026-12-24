@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+
+  --color-forest-950: #091710;
+  --color-forest-900: #0F2418;
+  --color-forest-800: #163322;
+  --color-forest-700: #1E442E;
+  --color-forest-600: #2A5B3E;
+
+  --color-cream-50: #FDFBF7;
+  --color-cream-100: #FAF7F0;
+  --color-cream-200: #F2ECE0;
+  --color-cream-300: #E5DBCA;
+
+  --color-gold-300: #E5C982;
+  --color-gold-400: #D4AF5A;
+  --color-gold-500: #C0953E;
+  --color-gold-600: #9E772C;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #FAF7F0;
+    color: #14231A;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Subtle luxury scrollbar for Admin drawer & modals */
+.luxury-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.luxury-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.luxury-scroll::-webkit-scrollbar-thumb {
+  background: rgba(15, 36, 24, 0.2);
+  border-radius: 9999px;
+}
+.luxury-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 36, 24, 0.35);
+}
+
+/* Tabular numbers helper for prices & dates */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

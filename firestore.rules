@@ -1,0 +1,100 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'prasarikakumari@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isAllowedSection(sectionId) {
+      return sectionId in [
+        'topbar',
+        'hero',
+        'retreat',
+        'rooms',
+        'experiences',
+        'dining',
+        'celebrations',
+        'gallery',
+        'video',
+        'reviews',
+        'contact',
+        'legal'
+      ];
+    }
+
+    function isValidSiteSection(data, sectionId) {
+      return data.keys().hasAll(['sectionId', 'isPublic', 'payload', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['sectionId', 'isPublic', 'payload', 'updatedBy', 'updatedAt'])
+        && data.sectionId is string
+        && data.sectionId.size() > 0
+        && data.sectionId.size() <= 40
+        && data.sectionId == sectionId
+        && isAllowedSection(data.sectionId)
+        && data.isPublic is bool
+        && data.isPublic == true
+        && data.payload is map
+        && data.payload.size() <= 40
+        && data.updatedBy is string
+        && data.updatedBy.size() > 0
+        && data.updatedBy.size() <= 128
+        && data.updatedBy.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    match /siteSections/{sectionId} {
+      allow get: if isValidId(sectionId) && isAllowedSection(sectionId);
+      allow list: if resource.data.isPublic == true;
+      allow create: if isSignedIn()
+        && isValidId(sectionId)
+        && isAllowedSection(sectionId)
+        && isValidSiteSection(incoming(), sectionId)
+        && isAdmin();
+      allow update: if isSignedIn()
+        && isValidId(sectionId)
+        && isAllowedSection(sectionId)
+        && isValidSiteSection(incoming(), sectionId)
+        && incoming().sectionId == existing().sectionId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['sectionId', 'isPublic', 'payload', 'updatedBy', 'updatedAt'])
+        && isAdmin();
+      allow delete: if isSignedIn()
+        && isValidId(sectionId)
+        && isAllowedSection(sectionId)
+        && isAdmin();
+    }
+
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+  }
+}

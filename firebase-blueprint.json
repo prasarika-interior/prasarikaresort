@@ -1,0 +1,79 @@
+{
+  "entities": {
+    "SiteSection": {
+      "title": "SiteSection",
+      "description": "Public resort CMS section document edited by the verified resort admin.",
+      "type": "object",
+      "properties": {
+        "sectionId": {
+          "type": "string",
+          "enum": [
+            "topbar",
+            "hero",
+            "retreat",
+            "rooms",
+            "experiences",
+            "dining",
+            "celebrations",
+            "gallery",
+            "video",
+            "reviews",
+            "contact",
+            "legal"
+          ],
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique identifier for the website section."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Flag indicating the resort content is public for visitors."
+        },
+        "payload": {
+          "type": "object",
+          "description": "Structured section content stored as a native Firestore map."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the verified admin who last saved this section."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last save."
+        }
+      },
+      "required": ["sectionId", "isPublic", "payload", "updatedBy", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Allowlist record for resort administrators.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        }
+      },
+      "required": ["uid", "email"]
+    }
+  },
+  "firestore": {
+    "/siteSections/{sectionId}": {
+      "schema": { "$ref": "#/entities/SiteSection" },
+      "description": "Stores each editable section of the Prasarika Resort website."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Read-only admin registry checked by Firestore rules."
+    }
+  }
+}
